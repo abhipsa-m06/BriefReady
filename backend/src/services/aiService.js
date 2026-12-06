@@ -27,6 +27,20 @@ export function getActiveAiProvider() {
   return { mode: 'demo', provider: 'demo', model: 'BriefReady Demo Analyzer (No API key set)' };
 }
 
+function parseModelJson(rawText, providerLabel) {
+  const cleaned = String(rawText || '')
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    throw new HttpError(502, `${providerLabel} returned invalid JSON.`);
+  }
+}
+
 async function callGeminiJson(prompt) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     env.geminiModel
@@ -50,12 +64,17 @@ async function callGeminiJson(prompt) {
   }
 
   const data = await response.json();
-  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+  const parts = data?.candidates?.[0]?.content?.parts || [];
+  const rawText = parts
+    .filter((part) => !part?.thought && typeof part?.text === 'string')
+    .map((part) => part.text)
+    .join('')
+    .trim();
   if (!rawText) {
     throw new HttpError(502, 'Gemini API returned an empty response.');
   }
 
-  return JSON.parse(rawText);
+  return parseModelJson(rawText, 'Gemini API');
 }
 
 async function callGroqJson(prompt) {
@@ -90,7 +109,7 @@ async function callGroqJson(prompt) {
     throw new HttpError(502, 'Groq API returned an empty response.');
   }
 
-  return JSON.parse(rawText);
+  return parseModelJson(rawText, 'Groq API');
 }
 
 async function callStructuredLlm(prompt, provider) {

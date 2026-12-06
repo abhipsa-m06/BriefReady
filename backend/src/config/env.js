@@ -46,7 +46,7 @@ export const env = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   aiMode: (process.env.AI_MODE || 'auto').toLowerCase(),
   geminiApiKey: process.env.GEMINI_API_KEY?.trim() || '',
-  geminiModel: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+  geminiModel: process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite',
   groqApiKey: process.env.GROQ_API_KEY?.trim() || '',
   groqModel: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
 };
