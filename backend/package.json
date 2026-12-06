@@ -4,6 +4,9 @@
   "description": "BriefReady backend API - AI-powered project scoping assistant",
   "main": "src/server.js",
   "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",

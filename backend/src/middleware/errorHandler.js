@@ -33,6 +33,18 @@ export function errorHandler(err, req, res, _next) {
     return res.status(409).json({ error: 'A record with this value already exists.' });
   }
 
+  if (
+    err?.name === 'MongooseServerSelectionError' ||
+    err?.name === 'MongoServerSelectionError' ||
+    err?.name === 'MongoNetworkError' ||
+    err?.message?.includes('MONGODB_URI')
+  ) {
+    console.error('[DB Error]', err.message);
+    return res.status(503).json({
+      error: 'Database connection unavailable. Please verify MONGODB_URI and Atlas network access.',
+    });
+  }
+
   console.error('[API Error]', err);
   return res.status(500).json({
     error: 'An unexpected server error occurred. Please try again.',
