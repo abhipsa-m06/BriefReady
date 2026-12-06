@@ -70,6 +70,7 @@ export function createApp() {
       }
     }
 
+    res.set('Cache-Control', 'no-store');
     res.json({
       status: 'ok',
       service: 'BriefReady API',
@@ -78,6 +79,8 @@ export function createApp() {
         ...(storageError ? { error: storageError } : {}),
       },
       ai: getActiveAiProvider(),
+      modelConfigSource: process.env.GEMINI_MODEL?.trim() ? 'env' : 'default',
+      commit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || null,
       timestamp: new Date().toISOString(),
     });
   });
